@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Card from "../shared/Card";
 import Loading from "../../app/loading";
+import { demoCourses } from "@/lib/demoCourses";
 const LatestCourses = () => {
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -17,7 +18,7 @@ const LatestCourses = () => {
           throw new Error("Failed to fetch courses");
         }
         const data = await res.json();
-        setCourses(data.products || []);
+        setCourses(data.products?.length ? data.products : demoCourses);
         setLoading(false);
       } catch (error) {
         setError(error.message);

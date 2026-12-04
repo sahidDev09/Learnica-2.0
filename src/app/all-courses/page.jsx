@@ -9,6 +9,7 @@ import Link from "next/link";
 import debounce from "lodash.debounce";
 import { useUser } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
+import { demoCourses } from "@/lib/demoCourses";
 
 const Page = () => {
   const [page, setPage] = useState(1);
@@ -162,7 +163,8 @@ const Page = () => {
         </div>
 
         {/* Courses and Pagination */}
-        <Courses products={products} loading={loading} />
+        {/* No search and nothing found: show demo courses instead of an empty page */}
+        <Courses products={products.length || search ? products : demoCourses} loading={loading} />
         <Pagination
           totalItems={totalProducts}
           itemsPerPage={size}
