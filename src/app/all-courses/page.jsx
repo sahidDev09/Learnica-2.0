@@ -22,6 +22,12 @@ const Page = () => {
   const [totalProducts, setTotalProducts] = useState(0);
 
   const { user } = useUser();
+  // Interests picked during onboarding; the API accepts them comma-separated
+  const forYou = (user?.unsafeMetadata?.interests || []).join(",");
+
+  useEffect(() => {
+    if (forYou) setSelectedCategory(forYou);
+  }, [forYou]);
 
   const fetchCourses = useCallback(async () => {
     setLoading(true);
@@ -144,6 +150,18 @@ const Page = () => {
                   <FaTags />
                   All
                 </button>
+                {forYou && (
+                  <button
+                    onClick={() => handleCategorySelect(forYou)}
+                    className={`flex text-sm items-center gap-2 p-2 px-4 rounded-full transition-transform md:text-lg ${
+                      selectedCategory === forYou
+                        ? "bg-primary text-white"
+                        : "bg-secondary text-white"
+                    }`}>
+                    <FaTags />
+                    For you
+                  </button>
+                )}
                 {categories.map((category, index) => (
                   <button
                     key={index}

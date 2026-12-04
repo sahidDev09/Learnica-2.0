@@ -30,7 +30,8 @@ export default async function handler(req, res) {
         }
 
         if (category) {
-          filter.category = category;
+          const list = category.split(",");
+          filter.category = list.length > 1 ? { $in: list } : category;
         }
         if (search) {
           filter.$or = [
