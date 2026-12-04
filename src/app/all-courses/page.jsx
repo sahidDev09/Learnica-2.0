@@ -9,6 +9,7 @@ import Link from "next/link";
 import debounce from "lodash.debounce";
 import { useUser } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
+import { demoCourses } from "@/lib/demoCourses";
 
 const Page = () => {
   const [page, setPage] = useState(1);
@@ -21,6 +22,12 @@ const Page = () => {
   const [totalProducts, setTotalProducts] = useState(0);
 
   const { user } = useUser();
+  // Interests picked during onboarding; the API accepts them comma-separated
+  const forYou = (user?.unsafeMetadata?.interests || []).join(",");
+
+  useEffect(() => {
+    if (forYou) setSelectedCategory(forYou);
+  }, [forYou]);
 
   const fetchCourses = useCallback(async () => {
     setLoading(true);
@@ -143,6 +150,18 @@ const Page = () => {
                   <FaTags />
                   All
                 </button>
+                {forYou && (
+                  <button
+                    onClick={() => handleCategorySelect(forYou)}
+                    className={`flex text-sm items-center gap-2 p-2 px-4 rounded-full transition-transform md:text-lg ${
+                      selectedCategory === forYou
+                        ? "bg-primary text-white"
+                        : "bg-secondary text-white"
+                    }`}>
+                    <FaTags />
+                    For you
+                  </button>
+                )}
                 {categories.map((category, index) => (
                   <button
                     key={index}
@@ -162,7 +181,8 @@ const Page = () => {
         </div>
 
         {/* Courses and Pagination */}
-        <Courses products={products} loading={loading} />
+        {/* No search and nothing found: show demo courses instead of an empty page */}
+        <Courses products={products.length || search ? products : demoCourses} loading={loading} />
         <Pagination
           totalItems={totalProducts}
           itemsPerPage={size}

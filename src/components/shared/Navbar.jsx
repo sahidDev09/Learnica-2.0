@@ -46,8 +46,6 @@ const Navbar = () => {
   const [mainRole, setMainRole] = useState(null);
   const [isDashboardModalOpen, setIsDashboardModalOpen] = useState(false);
 
-  const [loading, setLoading] = useState(true);
-
   const search = useSearchParams();
   const router = useRouter();
   const { user } = useUser();
@@ -70,17 +68,10 @@ const Navbar = () => {
     }
   };
 
+  // Signed in: close the sign-in modal so it doesn't cover the role picker on /onboarding
   useEffect(() => {
-    const checkUserRole = async () => {
-      if (user && !user?.unsafeMetadata?.role) {
-        router.push("/onboarding");
-      } else {
-        setLoading(false);
-      }
-    };
-
-    checkUserRole();
-  }, [user, router]);
+    if (user) setShowSignIn(false);
+  }, [user]);
 
   // Fetch user data from your API using Clerk email
   useEffect(() => {
@@ -439,7 +430,7 @@ const Navbar = () => {
         >
           <SignIn
             routing="hash"
-            signUpForceRedirectUrl="/"
+            signUpForceRedirectUrl="/onboarding"
             fallbackRedirectUrl="/onboarding"
           />
         </div>

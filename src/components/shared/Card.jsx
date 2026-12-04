@@ -54,19 +54,32 @@ const Card = ({ course, btnDetailsText }) => {
           </p>
         </div>
 
+        {course.demo && (
+          <ul className="mb-4 space-y-1 text-sm text-slate-500">
+            {course.lectures.map((l) => (
+              <li key={l.title}>🔒 {l.title}</li>
+            ))}
+          </ul>
+        )}
+
         <div className="mt-auto pt-4 border-t border-slate-50 flex items-center justify-between">
-          {!btnDetailsText ? (
+          {course.demo ? (
+            <>
+              <span className="text-xs text-slate-400 font-semibold uppercase tracking-wider">Demo course</span>
+              <Button disabled className="rounded-xl px-6 py-2 h-auto font-bold">Coming soon</Button>
+            </>
+          ) : !btnDetailsText ? (
             <div className="flex flex-col">
               <span className="text-xs text-slate-400 font-semibold uppercase tracking-wider">Price</span>
               <p className="text-2xl font-black text-secondary">${course.pricing}</p> 
             </div>
           ) : <div />}
-          
-          <Link href={`/all-courses/${course._id}`}>
+
+          {!course.demo && <Link href={`/all-courses/${course._id}`}>
             <Button className="bg-secondary hover:bg-secondary/90 text-white rounded-xl px-6 py-2 h-auto font-bold transition-all hover:translate-x-1 shadow-lg shadow-secondary/20">
               {btnDetailsText ? btnDetailsText : "View Details"}
             </Button>
-          </Link>
+          </Link>}
         </div>
       </div>
     </div>

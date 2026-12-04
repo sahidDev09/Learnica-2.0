@@ -48,13 +48,18 @@ const Layout = ({ children }) => {
   // Check if current path is admin route
   const isAdminRoute = pathname?.includes('/dashboard/admin');
 
-  useEffect(() => {
-    if (isLoaded && !loading && isAdminRoute && mainRole !== "admin") {
-      router.push("/");
-    }
-  }, [isAdminRoute, mainRole, loading, isLoaded, router]);
+  const isTeacher = user?.unsafeMetadata?.role === "teacher";
+  const allowed = isAdminRoute
+    ? mainRole === "admin"
+    : isTeacher || mainRole === "admin";
 
-  if (!isLoaded || loading) {
+  useEffect(() => {
+    if (isLoaded && !loading && !allowed) {
+      router.replace("/");
+    }
+  }, [allowed, loading, isLoaded, router]);
+
+  if (!isLoaded || loading || !allowed) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-cyan-500"></div>

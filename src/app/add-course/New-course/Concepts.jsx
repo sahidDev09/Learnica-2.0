@@ -50,6 +50,39 @@ const Concepts = ({ lecture, setLecture }) => {
     setLecture(updatedLectures);
   };
 
+  // Bulk upload: the widget fires onSuccess once per file, so append each as its own lecture.
+  // Functional update because several files can finish close together.
+  const handleBulkUploadSuccess = (info) => {
+    setLecture((prev) => {
+      const newLecture = {
+        title: info.original_filename || "",
+        videoUrl: info.secure_url,
+        freePreview: false,
+        public_id: info.public_id,
+        duration: info.duration,
+      };
+      // Fill the first empty placeholder lecture before appending new ones
+      const emptyIndex = prev.findIndex((lec) => !lec.videoUrl && !lec.title);
+      if (emptyIndex === -1) return [...prev, newLecture];
+      return prev.map((lec, i) => (i === emptyIndex ? newLecture : lec));
+    });
+  };
+
+  // Swap a lecture with its neighbour (dir -1 = up, 1 = down)
+  const handleMoveLecture = (index, dir) => {
+    setLecture((prev) => {
+      const target = index + dir;
+      if (target < 0 || target >= prev.length) return prev;
+      const next = [...prev];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
+  };
+
+  const handleRemoveLecture = (index) => {
+    setLecture((prev) => prev.filter((_, i) => i !== index));
+  };
+
   return (
     <div>
       <Card>
@@ -57,11 +90,27 @@ const Concepts = ({ lecture, setLecture }) => {
           <CardTitle>Add Course Lectures ({lecture.length})</CardTitle>
         </CardHeader>
         <CardContent>
-          <Button
-            onClick={handleAddLecture}
-            className=" bg-primary text-white">
-            Add Lecture
-          </Button>
+          <div className="flex flex-wrap gap-3">
+            <Button
+              onClick={handleAddLecture}
+              className=" bg-primary text-white">
+              Add Lecture
+            </Button>
+            <CldUploadWidget
+              uploadPreset="ml_default"
+              options={{ multiple: true, resourceType: "video", maxFiles: 50 }}
+              onSuccess={({ event, info }) => {
+                if (event === "success") handleBulkUploadSuccess(info);
+              }}>
+              {({ open }) => (
+                <Button
+                  onClick={() => open()}
+                  className="bg-secondary text-white">
+                  Bulk upload videos
+                </Button>
+              )}
+            </CldUploadWidget>
+          </div>
           <div className=" my-2">
             {lecture.map((lec, index) => (
               <div key={index} className="border p-5 my-2 rounded-md">
@@ -83,6 +132,27 @@ const Concepts = ({ lecture, setLecture }) => {
                     <Label htmlFor={`freePreview${index + 1}`}>
                       Free Preview
                     </Label>
+                  </div>
+                  <div className="flex gap-2 md:ml-auto mt-3 md:mt-0">
+                    <Button
+                      variant="outline"
+                      disabled={index === 0}
+                      aria-label={`Move lecture ${index + 1} up`}
+                      onClick={() => handleMoveLecture(index, -1)}>
+                      ↑ Up
+                    </Button>
+                    <Button
+                      variant="outline"
+                      disabled={index === lecture.length - 1}
+                      aria-label={`Move lecture ${index + 1} down`}
+                      onClick={() => handleMoveLecture(index, 1)}>
+                      ↓ Down
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={() => handleRemoveLecture(index)}>
+                      Remove
+                    </Button>
                   </div>
                 </div>
                 <CldUploadWidget
